@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classic Pinoy Snack Machine</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #f8f9fa, #e9ecef);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .machine {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      width: 95%; /* make it a bit wider to fit 3 snacks */
+      max-width: 1000px;
+      text-align: center;
+    }
+
+    /* ✅ Arrange all snack forms in a row */
+    .snack-container {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      flex-wrap: wrap; /* so it doesn’t break on small screens */
+      gap: 15px;
+    }
+
+    /* ✅ Each snack box */
+    .snack {
+      background: #f0f0f0;
+      padding: 10px;
+      border-radius: 10px;
+      transition: 0.3s;
+      width: 280px;
+    }
+
+    .snack:hover {
+      background: #e0e0e0;
+      transform: scale(1.03);
+    }
+
+    .snack img {
+      width: 196px;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    input {
+      padding: 6px;
+      width: 80px;
+      margin: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .reset-btn {
+      background-color: crimson;
+      margin-top: 15px;
+    }
+
+    .reset-btn:hover {
+      background-color: darkred;
+    }
+
+    #message {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    /* ✅ Simple success glow animation */
+    .success-glow {
+      animation: glow 1s ease-in-out;
+    }
+
+    @keyframes glow {
+      0% { box-shadow: 0 0 5px 0 rgba(0,255,0,0.3); }
+      50% { box-shadow: 0 0 20px 10px rgba(0,255,0,0.5); }
+      100% { box-shadow: 0 0 5px 0 rgba(0,255,0,0.3); }
+    }
+
+    /* Emoji burst */
+    .emoji-burst {
+      position: absolute;
+      animation: floatUp 1s ease-out;
+      font-size: 24px;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-50px); }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Classic Pinoy Snack Machine 🍿</h1>
+
+  <div class="machine" id="machineBox">
+    <!-- ✅ Container for the snack forms -->
+    <div class="snack-container">
+
+      <!-- Snack 1 -->
+      <form id="form1" class="snack">
+        <img src="https://www.shutterstock.com/shutterstock/photos/1264038463/display_1500/stock-photo-manila-ph-dec-boy-bawang-cornick-on-december-in-manila-philippines-boy-bawang-1264038463.jpg" alt="Boy Bawang">
+        <p><strong>Boy Bawang</strong> - ₱1</p>
+        <input type="number" id="cash1" placeholder="Cash" min="1">
+        <input type="number" id="qty1" placeholder="Qty" min="1">
+        <button type="submit">Buy</button>
+      </form>
+
+      <!-- Snack 2 -->
+      <form id="form2" class="snack">
+        <img src="https://cdn.store-assets.com/s/377840/i/17922841.jpg" alt="Funky">
+        <p><strong>Funky</strong> - ₱8</p>
+        <input type="number" id="cash2" placeholder="Cash" min="1">
+        <input type="number" id="qty2" placeholder="Qty" min="1">
+        <button type="submit">Buy</button>
+      </form>
+
+      <!-- Snack 3 -->
+      <form id="form3" class="snack">
+        <img src="https://www.shutterstock.com/image-photo/manila-ph-dec-22-cheepee-260nw-1265328370.jpg" alt="Cheepee">
+        <p><strong>Cheepee</strong> - ₱1</p>
+        <input type="number" id="cash3" placeholder="Cash" min="1">
+        <input type="number" id="qty3" placeholder="Qty" min="1">
+        <button type="submit">Buy</button>
+      </form>
+    </div>
+
+    <button class="reset-btn" onclick="resetMachine()">Reset Machine</button>
+
+    <div id="message"></div>
+  </div>
+
+  <script>
+    // ✅ Helper function to handle all form submissions
+    function handleForm(formId, snackName, price) {
+      const form = document.getElementById(formId);
+      form.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const cash = form.querySelector('input[placeholder="Cash"]').value;
+        const quantity = form.querySelector('input[placeholder="Qty"]').value;
+
+        // Send the data to PHP using Fetch API
+        fetch("api.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: `snack=${encodeURIComponent(snackName)}&price=${price}&cash=${cash}&quantity=${quantity}`
+        })
+        .then(res => res.json())
+        .then(data => {
+          console.log(data);
+          const msg = document.getElementById("message");
+          const machineBox = document.getElementById("machineBox");
+
+          if (data.success) {
+            msg.style.color = "green";
+            msg.textContent = `✅ ${data.message} Your change: ₱${data.change}.`;
+
+            // Add success glow
+            machineBox.classList.add("success-glow");
+
+            // Emoji burst 🎉
+            const emoji = document.createElement("div");
+            emoji.textContent = "🎉";
+            emoji.classList.add("emoji-burst");
+            emoji.style.left = "50%";
+            emoji.style.top = "50%";
+            document.body.appendChild(emoji);
+
+            setTimeout(() => {
+              machineBox.classList.remove("success-glow");
+              emoji.remove();
+            }, 1000);
+
+          } else {
+            msg.style.color = "red";
+            msg.textContent = `❌ ${data.message}`;
+          }
+        });
+      });
+    }
+
+    // ✅ Attach handlers for each snack
+    handleForm("form1", "Boy Bawang", 1);
+    handleForm("form2", "Funky", 8);
+    handleForm("form3", "Cheepee", 1);
+
+    // ✅ Reset function
+    function resetMachine() {
+      document.getElementById("message").textContent = "Machine reset.";
+      document.querySelectorAll("input").forEach(i => i.value = "");
+    }
+  </script>
+</body>
+</html>
